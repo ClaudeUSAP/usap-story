@@ -93,6 +93,10 @@
   .modal .mclose { float: right; background: none; border: none; font-size: 22px; cursor: pointer; color: var(--usap-muted); line-height: 1; }
   .modal .mnote { color: var(--usap-muted); font-size: 11px; margin-top: 12px; }
   @media print { .gender-pick, .modal-bg { display: none !important; } .table-wrap { max-height: none; overflow: visible; } }
+  .scout-cta { background: var(--usap-orange); color: var(--usap-navy); text-decoration: none; font-size: 14px; font-weight: 800; padding: 9px 14px; border-radius: 6px; }
+  .scout-cta:hover { opacity: .9; }
+  .modal .mcta { display:block; text-align:center; margin-top:16px; padding:13px; border-radius:10px; background:var(--usap-navy); color:#fff; text-decoration:none; font-weight:800; font-size:15px; }
+  .modal .mcta:hover { background: var(--usap-orange); color: var(--usap-navy); }
   footer { padding: 24px 32px; color: var(--usap-muted); font-size: 12px; background: white; border-top: 1px solid var(--usap-border); margin-top: 40px; line-height: 1.5; }
   footer .legal-row { margin-bottom: 8px; }
   footer .legal-row:last-child { margin-bottom: 0; }
@@ -130,6 +134,7 @@
       <button id="lang-fr">FR</button>
     </div>
     <a class="back-link" href="https://map.usathleticperformance.com/" target="_blank" rel="noopener" id="back-link">Map view ↗</a>
+    <a class="scout-cta" id="scout-cta" href="https://scout.usathleticperformance.com/" target="_blank" rel="noopener">Coaches: open SCOUT →</a>
   </div>
 </header>
 
@@ -170,13 +175,10 @@
 
   <div class="pill-row">
     <span class="pill-label" id="pill-label">FR Rank at Commit</span>
-    <button class="pill" data-bucket="0-20">Top 20</button>
-    <button class="pill" data-bucket="21-50">21-50</button>
-    <button class="pill" data-bucket="51-100">51-100</button>
-    <button class="pill" data-bucket="101-150">101-150</button>
-    <button class="pill" data-bucket="151-300">151-300</button>
-    <button class="pill" data-bucket="301-600">301-600</button>
-    <button class="pill" data-bucket="601-9999">600+</button>
+    <button class="pill" data-bucket="1-70">Top 70</button>
+    <button class="pill" data-bucket="71-200">71–200</button>
+    <button class="pill" data-bucket="201-400">201–400</button>
+    <button class="pill" data-bucket="401-99999">400+</button>
     <button class="pill-clear" id="pill-clear">Clear</button>
   </div>
 
@@ -184,17 +186,17 @@
     <table id="tbl">
       <thead>
         <tr>
-          <th data-sort="name" id="th-name">Player <span class="sort-indicator">▲</span></th>
-          <th data-sort="class" id="th-class">Class <span class="sort-indicator">▲</span></th>
-          <th data-sort="university" id="th-university">University <span class="sort-indicator">▲</span></th>
-          <th data-sort="division" id="th-division">Division <span class="sort-indicator">▲</span></th>
-          <th data-sort="commit_date" id="th-commit-date" class="center">Committed in <span class="sort-indicator">▲</span></th>
-          <th data-sort="at_commit" id="th-at-commit" class="center">French Ranking when committed <span class="sort-indicator">▲</span></th>
-          <th data-sort="aug_prior" id="th-aug-prior" class="center">French Ranking in August 1 year prior to school starting <span class="sort-indicator">▲</span></th>
-          <th data-sort="aug_start" id="th-aug-start" class="center">French Ranking when started as a Freshman <span class="sort-indicator">▲</span></th>
-          <th data-sort="sb_r" id="th-sb-r" class="center">Current Scoreboard Rank <span class="sort-indicator">▲</span></th>
-          <th data-sort="sb_s" id="th-sb-s" class="center">Current Adjusted Score <span class="sort-indicator">▲</span></th>
-          <th data-sort="current" id="th-current" class="center">Current French Ranking <span class="sort-indicator">▲</span></th>
+          <th data-sort="aug_prior" id="th-aug-prior" class="center">aug_prior <span class="sort-indicator">▲</span></th>
+          <th data-sort="name" id="th-name">name <span class="sort-indicator">▲</span></th>
+          <th data-sort="commit_date" id="th-commit-date" class="center">commit_date <span class="sort-indicator">▲</span></th>
+          <th data-sort="at_commit" id="th-at-commit" class="center">at_commit <span class="sort-indicator">▲</span></th>
+          <th data-sort="aug_start" id="th-aug-start" class="center">aug_start <span class="sort-indicator">▲</span></th>
+          <th data-sort="university" id="th-university">university <span class="sort-indicator">▲</span></th>
+          <th data-sort="division" id="th-division">division <span class="sort-indicator">▲</span></th>
+          <th data-sort="year" id="th-year" class="center">year <span class="sort-indicator">▲</span></th>
+          <th data-sort="team" id="th-team" class="center">team <span class="sort-indicator">▲</span></th>
+          <th data-sort="sb_r" id="th-sb-r" class="center">sb_r <span class="sort-indicator">▲</span></th>
+          <th data-sort="sb_s" id="th-sb-s" class="center">sb_s <span class="sort-indicator">▲</span></th>
           <th id="th-sugg" class="center" style="cursor:default">Similar available</th>
         </tr>
       </thead>
@@ -206,6 +208,7 @@
   <button class="mclose" id="sugg-close" aria-label="Close">×</button>
   <h3 id="sugg-title"></h3><div class="msub" id="sugg-sub"></div>
   <table><tbody id="sugg-body"></tbody></table>
+  <a class="mcta" id="sugg-cta" href="https://scout.usathleticperformance.com/" target="_blank" rel="noopener"></a>
   <div class="mnote" id="sugg-note"></div>
 </div></div>
 
@@ -376,14 +379,15 @@ const I18N = {
     all_genders: "All genders", men: "Men", women: "Women",
     all_classes: "All classes", all_divisions: "All divisions",
     export: "Export CSV", print: "Print", back: "← Map view", clear: "Clear",
-    pill_label: "FR Rank at Commit",
+    pill_label: "FR rank 1 yr before college",
     players_count: (n) => `${n} players`,
-    th: {name:"Player", class:"Class", university:"College", division:"Division", commit_date:"Committed", at_commit:"FR rank<br>at commit", aug_prior:"FR rank<br>Aug. 1 yr before", aug_start:"FR rank<br>at start", sb_r:"Scoreboard<br>rank", sb_s:"Adjusted<br>score", current:"FR rank<br>today"},
-    th_tip: {name:"Player", class:"Class (year the player arrived in college)", university:"University", division:"Division", commit_date:"Committed in", at_commit:"French Ranking when committed", aug_prior:"French Ranking in August 1 year prior to school starting", aug_start:"French Ranking when started as a Freshman", sb_r:"Current Scoreboard Rank", sb_s:"Current Adjusted Score", current:"Current French Ranking"},
-    sugg_th:"Similar<br>available", gender_q:"Which players do you want to see?",
-    sugg_btn:(n)=>`${n} similar`, sugg_title:(name)=>`Available players similar to ${name}`,
-    sugg_sub:(r,lo,hi)=>`Was #${r} in the French ranking in August, 1 year before college. Available USAP players currently ranked #${lo}–#${hi}:`,
-    sugg_note:"Live from USAP data — only players still available. French rankings refresh monthly with the FFGolf Mérite.", sugg_none:"No similar available player right now.",
+    th: {aug_prior:"FR rank<br>1 yr before", name:"Player", commit_date:"Committed", at_commit:"FR rank<br>at commit", aug_start:"FR rank<br>arriving in US", university:"College", division:"Div.", year:"Year", team:"Spot<br>in team", sb_r:"Rank in<br>division", sb_s:"Scoring avg<br>this year"},
+    th_tip: {aug_prior:"French ranking in August, 1 year before starting college in the US", name:"Player", commit_date:"When the player committed", at_commit:"French ranking when the player committed", aug_start:"French ranking when the player arrived in the US", university:"College", division:"Division", year:"Current year in college", team:"Position in the team ranking on Scoreboard (this season)", sb_r:"Individual rank in the division on Scoreboard (this season)", sb_s:"Scoreboard adjusted scoring average, this season"},
+    sugg_th:"Similar now<br>available", scout_cta:"Coaches: open SCOUT →", gender_q:"Which players do you want to see?",
+    sugg_btn:(n)=>`${n} similar`, sugg_title:(name)=>`Players like ${name}`,
+    sugg_sub:(r,lo,hi,n)=>`Was #${r} in France in August, 1 year before college. ${n} USAP player${n>1?"s are":" is"} ranked #${lo}–#${hi} today and still available:`,
+    sugg_rank:"French ranking today", sugg_cta:"See full profiles in SCOUT →",
+    sugg_note:"Names, swing videos, results and contacts are visible to signed-in coaches in SCOUT. No account yet? Email nicolas@usathleticperformance.com — set up the same day.", sugg_none:"No similar available player right now.",
     legal: "Data sources: FFGOLF Mérite Amateur (Messieurs + Mesdames) — Scoreboard.clippd.com (CLIPPD Inc.) — USAP internal records. Updated monthly during NCAA season.",
     disclaimer: 'Data presented for informational purposes. Best effort — errors possible. To report an error or request correction/removal of your information: <a href="mailto:nicolas@usathleticperformance.com">nicolas@usathleticperformance.com</a>.',
     rgpd: "GDPR: players and/or their legal representatives have consented to the display of this information. Under GDPR, you can at any time request modification or deletion of your data by email.",
@@ -397,14 +401,15 @@ const I18N = {
     all_genders: "Tous", men: "Garçons", women: "Filles",
     all_classes: "Toutes classes", all_divisions: "Toutes divisions",
     export: "Export CSV", print: "Imprimer", back: "← Vue carte", clear: "Effacer",
-    pill_label: "Ranking FR au commit",
+    pill_label: "Rang FR 1 an avant la fac",
     players_count: (n) => `${n} joueurs`,
-    th: {name:"Joueur", class:"Classe", university:"Fac", division:"Division", commit_date:"Engagé", at_commit:"Rang FR<br>à l'engagement", aug_prior:"Rang FR<br>août 1 an avant", aug_start:"Rang FR<br>à l'arrivée", sb_r:"Rang<br>Scoreboard", sb_s:"Score<br>ajusté", current:"Rang FR<br>aujourd'hui"},
-    th_tip: {name:"Joueur", class:"Classe (promo d'arrivée en fac)", university:"Université", division:"Division", commit_date:"Engagé en", at_commit:"Ranking français lors de l'engagement", aug_prior:"Ranking français en août 1 an avant le départ", aug_start:"Ranking français au début de la Freshman", sb_r:"Ranking Scoreboard actuel", sb_s:"Score ajusté actuel", current:"Ranking français actuel"},
-    sugg_th:"Profils<br>similaires", gender_q:"Quels joueurs veux-tu voir ?",
-    sugg_btn:(n)=>`${n} similaire${n>1?"s":""}`, sugg_title:(name)=>`Joueurs disponibles similaires à ${name}`,
-    sugg_sub:(r,lo,hi)=>`Était #${r} au ranking français en août, 1 an avant la fac. Joueurs USAP disponibles actuellement classés #${lo}–#${hi} :`,
-    sugg_note:"En direct depuis les données USAP — uniquement les joueurs encore disponibles. Rankings français mis à jour chaque mois (Mérite FFGolf).", sugg_none:"Aucun joueur disponible similaire pour le moment.",
+    th: {aug_prior:"Rang FR<br>1 an avant", name:"Joueur", commit_date:"Engagé", at_commit:"Rang FR<br>à l'engagement", aug_start:"Rang FR<br>à l'arrivée aux US", university:"Fac", division:"Div.", year:"Année", team:"Place<br>dans l'équipe", sb_r:"Rang dans<br>la division", sb_s:"Moyenne<br>cette saison"},
+    th_tip: {aug_prior:"Ranking français en août, 1 an avant le départ en fac aux US", name:"Joueur", commit_date:"Date d'engagement", at_commit:"Ranking français au moment de l'engagement", aug_start:"Ranking français à l'arrivée aux US", university:"Université", division:"Division", year:"Année en cours à la fac", team:"Place dans le classement de l'équipe sur Scoreboard (saison en cours)", sb_r:"Rang individuel dans la division sur Scoreboard (saison en cours)", sb_s:"Moyenne de score ajustée Scoreboard, saison en cours"},
+    sugg_th:"Profils similaires<br>disponibles", scout_cta:"Coachs : ouvrir SCOUT →", gender_q:"Quels joueurs veux-tu voir ?",
+    sugg_btn:(n)=>`${n} similaire${n>1?"s":""}`, sugg_title:(name)=>`Joueurs comme ${name}`,
+    sugg_sub:(r,lo,hi,n)=>`Était #${r} en France en août, 1 an avant la fac. ${n} joueur${n>1?"s":""} USAP classé${n>1?"s":""} #${lo}–#${hi} aujourd'hui et encore disponible${n>1?"s":""} :`,
+    sugg_rank:"Ranking français aujourd'hui", sugg_cta:"Voir les profils complets dans SCOUT →",
+    sugg_note:"Noms, vidéos de swing, résultats et contacts sont visibles par les coachs connectés à SCOUT. Pas encore de compte ? Écris à nicolas@usathleticperformance.com — créé le jour même.", sugg_none:"Aucun joueur disponible similaire pour le moment.",
     legal: "Sources des données : FFGOLF Mérite Amateur (Messieurs + Mesdames) — Scoreboard.clippd.com (CLIPPD Inc.) — Données internes USAP. Mise à jour mensuelle pendant la saison NCAA.",
     disclaimer: 'Données présentées à titre informatif. Best effort — des erreurs sont possibles. Pour signaler une erreur ou demander la correction/retrait de tes informations : <a href="mailto:nicolas@usathleticperformance.com">nicolas@usathleticperformance.com</a>.',
     rgpd: "RGPD : les joueurs et/ou leurs représentants légaux ont consenti à l'affichage de ces informations. Conformément au RGPD, tu peux à tout moment demander la modification ou la suppression de tes données par email.",
@@ -414,7 +419,7 @@ const I18N = {
 };
 
 let currentLang = 'en';
-const DEFAULT_SORT = {col: 'name', dir: 'asc'};
+const DEFAULT_SORT = {col: 'aug_start', dir: 'asc'};
 let currentSort = {...DEFAULT_SORT};
 let filters = {search: '', sex: '', class: '', division: '', buckets: []};
 
@@ -442,7 +447,7 @@ function applyLang(lang) {
   document.querySelector('#filter-class option[value=""]').textContent = t.all_classes;
   document.querySelector('#filter-div option[value=""]').textContent = t.all_divisions;
   // Update table headers
-  ['name','class','university','division','commit_date','at_commit','aug_prior','aug_start','sb_r','sb_s','current'].forEach(col => {
+  ['aug_prior','name','commit_date','at_commit','aug_start','university','division','year','team','sb_r','sb_s'].forEach(col => {
     const th = document.querySelector(`th[data-sort="${col}"]`);
     if (th) {
       const label = t.th[col];
@@ -452,6 +457,7 @@ function applyLang(lang) {
     }
   });
   { const ts=document.getElementById('th-sugg'); if(ts) ts.innerHTML=t.sugg_th;
+    const sc=document.getElementById('scout-cta'); if(sc) sc.textContent=t.scout_cta;
     const gq=document.getElementById('gender-q'); if(gq) gq.textContent=t.gender_q;
     const gm=document.getElementById('gbtn-men'); if(gm) gm.textContent=t.men;
     const gw=document.getElementById('gbtn-women'); if(gw) gw.textContent=t.women; }
@@ -508,7 +514,7 @@ function render() {
     if (filters.class && p.class !== filters.class) return false;
     if (filters.division && p.division !== filters.division) return false;
     if (filters.buckets.length > 0) {
-      const match = filters.buckets.some(b => inBucket(p.at_commit, b));
+      const match = filters.buckets.some(b => inBucket(p.aug_prior, b));
       if (!match) return false;
     }
     // V67 : search plus précis — match uniquement les débuts de mots du NOM du joueur
@@ -530,27 +536,28 @@ function render() {
     else if (col === 'sb_r') { av = rankVal(a.sb_r); bv = rankVal(b.sb_r); }
     else if (col === 'sb_s') { av = scoreVal(a.sb_s); bv = scoreVal(b.sb_s); }
     else if (col === 'current') { av = rankVal(a.current); bv = rankVal(b.current); }
+    else if (col === 'year') { av = yearInfo(a).order; bv = yearInfo(b).order; }
+    else if (col === 'team') { av = rankVal(a.rit); bv = rankVal(b.rit); }
     else { av = (a[col] || '').toLowerCase(); bv = (b[col] || '').toLowerCase(); }
     return av < bv ? -mult : av > bv ? mult : 0;
   });
 
   const tbody = document.getElementById('tbody');
-  tbody.innerHTML = rows.map(p => `
+  tbody.innerHTML = rows.map(p => { const y = yearInfo(p); return `
     <tr>
-      <td class="name-cell"><span class="sex-badge ${p.sex === 'Men' ? 'men' : 'women'}">${p.sex === 'Men' ? 'M' : 'W'}</span>${p.name}</td>
-      <td>${p.class}</td>
-      <td>${p.university}${TRANSFERS[p.name] ? `<div style="font-size:11px;color:var(--usap-muted);font-style:italic;margin-top:2px;">${currentLang==='en'?'transferred from':'transféré depuis'} ${TRANSFERS[p.name].from_school} — ${TRANSFERS[p.name].from_division}</div>` : ''}</td>
-      <td>${divBadge(p.division)}</td>
+      <td class="rank">${fmtRank(p.aug_prior)}</td>
+      <td class="name-cell">${p.name}</td>
       <td class="center">${p.commit_date ? fmtMonthYear(p.commit_date, currentLang) : '<span class="na">—</span>'}</td>
       <td class="rank">${fmtRank(p.at_commit)}</td>
-      <td class="rank">${fmtRank(p.aug_prior)}</td>
       <td class="rank">${fmtRank(p.aug_start)}</td>
+      <td>${p.university}${TRANSFERS[p.name] ? `<div style="font-size:11px;color:var(--usap-muted);font-style:italic;margin-top:2px;">${currentLang==='en'?'transferred from':'transféré depuis'} ${TRANSFERS[p.name].from_school} — ${TRANSFERS[p.name].from_division}</div>` : ''}</td>
+      <td>${divBadge(p.division)}</td>
+      <td class="center" title="${p.class ? (currentLang==='en'?'Arrived ':'Arrivé ') + p.class : ''}">${y.label}</td>
+      <td class="rank">${p.rit ? p.rit + (p.tp ? ' / ' + p.tp : '') : '<span class="na">—</span>'}</td>
       <td class="rank">${fmtRank(p.sb_r)}</td>
       <td class="rank">${p.sb_s != null ? p.sb_s : '<span class="na">—</span>'}</td>
-      <td class="rank current">${fmtRank(p.current)}</td>
       <td class="center">${suggCell(p)}</td>
-    </tr>
-  `).join('');
+    </tr>`; }).join('');
 
   document.getElementById('stats').textContent = I18N[currentLang].players_count(rows.length);
 
@@ -563,7 +570,7 @@ function render() {
 
 function exportCSV() {
   const t = I18N[currentLang].th;
-  const headers = ['Player','Sex','Class','University','Division','Committed in','French Ranking when committed','French Ranking August 1 year prior','French Ranking when started as Freshman','Current Scoreboard Rank','Current Adjusted Score','Current French Ranking'];
+  const headers = ['FR rank 1 yr before','Player','Sex','Committed in','FR rank at commit','FR rank arriving in US','College','Division','Year','Spot in team','Rank in division','Scoring avg this year','Class (arrival)','FR rank today'];
   const rows = RANKINGS_DATA.filter(p => {
     if (filters.sex && p.sex !== filters.sex) return false;
     if (filters.class && p.class !== filters.class) return false;
@@ -577,9 +584,10 @@ function exportCSV() {
     return true;
   });
   const csv = [headers.join(',')].concat(rows.map(p => [
-    `"${p.name}"`, p.sex, p.class, `"${p.university}"`, p.division,
+    p.aug_prior || '', `"${p.name}"`, p.sex,
     p.commit_date ? fmtMonthYear(p.commit_date, currentLang) : '',
-    p.at_commit || '', p.aug_prior || '', p.aug_start || '', p.sb_r || '', p.sb_s || '', p.current || ''
+    p.at_commit || '', p.aug_start || '', `"${p.university}"`, p.division,
+    (yearInfo(p).key || ''), p.rit ? p.rit + (p.tp ? '/' + p.tp : '') : '', p.sb_r || '', p.sb_s || '', p.class || '', p.current || ''
   ].join(','))).join('\n');
   const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
   const url = URL.createObjectURL(blob);
@@ -764,7 +772,9 @@ async function loadLiveRankings(){
       live[normNameStory((x.first_name||'')+' '+(x.last_name||''))]={
         current: okInt(x.french_adult_ranking) ? String(parseInt(x.french_adult_ranking,10)) : null,
         sb_r: okInt(x.scoreboard_current_rank) ? String(parseInt(x.scoreboard_current_rank,10)) : null,
-        sb_s: okNum(x.scoreboard_current_score) ? parseFloat(x.scoreboard_current_score).toFixed(1) : null
+        sb_s: okNum(x.scoreboard_current_score) ? parseFloat(x.scoreboard_current_score).toFixed(1) : null,
+        rit: okInt(x.scoreboard_rank_in_team) ? String(parseInt(x.scoreboard_rank_in_team,10)) : null,
+        tp: okInt(x.scoreboard_team_ranked_players) ? String(parseInt(x.scoreboard_team_ranked_players,10)) : null
       };
     }
     let n=0;
@@ -780,6 +790,8 @@ async function loadLiveRankings(){
       p.current = l.current;
       p.sb_r    = l.sb_r;
       p.sb_s    = l.sb_s;
+      p.rit     = l.rit;
+      p.tp      = l.tp;
       n++;
     }
     console.info(`[live] story rankings patched: ${n} players`);
@@ -792,13 +804,31 @@ async function loadLiveRankings(){
 // ranking FR actuel — rien d'autre), même sexe, rang actuel à ±25 places du rang
 // « août 1 an avant » du joueur en fac. Live : un joueur qui s'engage sort aussitôt de la liste.
 const SUGG_WINDOW = 25;
+// Année en fac : même calcul que la map (getClassAtSnap) — mois écoulés depuis la signature + année de départ.
+// Exceptions (transferts, arrivée en Sophomore/Junior, arrêts) recopiées de la map le 01/12/2026 : à garder alignées.
+const MAP_START = {"Ylan Guerin-Pozzalo": ["Fall 2024", "Sophomore", {"y": 2025, "m": 5}], "Edouard Cereto": ["Fall 2024", "Junior", {"y": 2026, "m": 5}], "Oihan Silva": ["Spring 2026", "Sophomore"], "Jules Lauer": ["Spring 2026", "Sophomore"], "Octavio Laurent": ["Fall 2026", "Sophomore"], "Simon Germain": ["Fall 2026", "Junior"], "Sacha Corlouer": ["Spring 2026", "Sophomore"], "Tom Clarens": ["Fall 2025", "Senior"], "Alexandre Genet": ["Fall 2025", "Sophomore"], "Andrea Matlega": ["Fall 2025", "Junior"], "Alexian Rouault": ["Fall 2025", "Junior"], "Gabriele Romani": ["Fall 2025", "5th year", {"y": 2026, "m": 5}], "Rodolphe Cicala": ["Fall 2025", "Junior", {"y": 2026, "m": 11}], "Gabriel Dulon-Villoslada": ["Fall 2025", "Sophomore"], "Maxime Lam": ["Fall 2025", "Sophomore"], "Kilian Juget": ["Fall 2025", "Junior"], "Amély Bochaton": ["Fall 2026", "Junior"], "Inès Marty": ["Spring 2026", "Sophomore"], "Clara Willem": ["Fall 2026", "Sophomore"], "Agathe Lacoste": ["Fall 2025", "Junior"], "Romane Lacoste": ["Fall 2025", "Junior"], "Carla Bourdeaux": ["Fall 2025", "Junior"], "Cloé Poizac": ["Fall 2025", "Sophomore"], "Juliette Daviau": ["Fall 2025", "Sophomore"], "Sara Brentcheneff": ["Spring 2026", "Sophomore"], "Axel Houdaille": ["Fall 2026", "Junior"], "Jan Porchet": ["Fall 2026", "Junior"], "Léo Molino": ["Fall 2026", "Junior"], "Bogdan Sandrini": ["Fall 2026", "Junior"], "Jules De Brauwere": ["Fall 2026", "Sophomore"], "Justine Bayle": ["Fall 2026", "Junior"], "Céleste Mangeat": ["Fall 2026", "Sophomore"], "Romane Poissonnier": ["Fall 2026", "Sophomore"]};
+const YEAR_ORDER = {Incoming:-1, Freshman:0, Sophomore:1, Junior:2, Senior:3, '5th year':4, Alumni:5};
+const YEAR_LBL = {en:{Incoming:'Incoming',Freshman:'Fr.',Sophomore:'So.',Junior:'Jr.',Senior:'Sr.','5th year':'5th yr',Alumni:'Alumni'},
+                  fr:{Incoming:'À venir',Freshman:'Fr.',Sophomore:'So.',Junior:'Jr.',Senior:'Sr.','5th year':'5e année',Alumni:'Ancien'}};
+function yearInfo(p){
+  const ov=MAP_START[p.name]; const signing=ov?ov[0]:p.class;
+  const m=/(Fall|Spring) (\d{4})/.exec(signing||'');
+  if(!m) return {key:null,label:'<span class="na">—</span>',order:99};
+  const now=new Date(), sy=parseInt(m[2],10), sm=m[1]==='Fall'?8:1;
+  const months=(now.getFullYear()-sy)*12+(now.getMonth()+1-sm);
+  let key;
+  if(ov && ov[2] && (now.getFullYear()*12+now.getMonth()+1) > (ov[2].y*12+ov[2].m)) key='Alumni';
+  else if(months<0) key='Incoming';
+  else { const y=Math.floor(months/12)+YEAR_ORDER[ov?ov[1]:'Freshman']; key=['Freshman','Sophomore','Junior','Senior','5th year'][y]||'Alumni'; }
+  return {key,label:YEAR_LBL[currentLang][key],order:YEAR_ORDER[key]};
+}
 let SUGG = [];
 function escH(v){ return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function suggFor(p){
   const r=parseInt(p.aug_prior,10);
   if(isNaN(r)||!SUGG.length) return null;
   const lo=Math.max(1,r-SUGG_WINDOW), hi=r+SUGG_WINDOW;
-  const list=SUGG.filter(x=>x.sex===p.sex && x.rank>=lo && x.rank<=hi && normNameStory(x.name)!==normNameStory(p.name))
+  const list=SUGG.filter(x=>x.sex===p.sex && x.rank>=lo && x.rank<=hi)
                  .sort((a,b)=>a.rank-b.rank);
   return {r,lo,hi,list};
 }
@@ -812,11 +842,12 @@ function openSugg(name){
   const s=suggFor(p); if(!s) return;
   const t=I18N[currentLang];
   document.getElementById('sugg-title').textContent=t.sugg_title(p.name);
-  document.getElementById('sugg-sub').textContent=t.sugg_sub(s.r,s.lo,s.hi);
+  document.getElementById('sugg-sub').textContent=t.sugg_sub(s.r,s.lo,s.hi,s.list.length);
   document.getElementById('sugg-body').innerHTML = s.list.length
-    ? s.list.map(x=>`<tr><td class="name-cell">${escH(x.name)}</td><td class="rank current">#${x.rank}</td></tr>`).join('')
+    ? s.list.map(x=>`<tr><td>${escH(t.sugg_rank)}</td><td class="rank current">#${x.rank}</td></tr>`).join('')
     : `<tr><td>${escH(t.sugg_none)}</td></tr>`;
   document.getElementById('sugg-note').textContent=t.sugg_note;
+  document.getElementById('sugg-cta').textContent=t.sugg_cta;
   document.getElementById('sugg-modal').classList.add('open');
 }
 function closeSugg(){ document.getElementById('sugg-modal').classList.remove('open'); }
@@ -833,8 +864,8 @@ async function loadSuggestions(){
       {method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:"{}"});
     if(!r.ok) throw new Error("HTTP "+r.status);
     const rows=await r.json();
-    SUGG=(Array.isArray(rows)?rows:[]).map(x=>({name:((x.first_name||'')+' '+(x.last_name||'')).trim(), sex:x.sex, rank:parseInt(x.french_adult_ranking,10)}))
-                                     .filter(x=>x.name && !isNaN(x.rank) && x.rank>0);
+    SUGG=(Array.isArray(rows)?rows:[]).map(x=>({sex:x.sex, rank:parseInt(x.french_adult_ranking,10)}))
+                                     .filter(x=>!isNaN(x.rank) && x.rank>0);
     console.info(`[live] suggestions: ${SUGG.length} available players`);
     render();
   }catch(e){ console.warn('[live] suggestions fetch failed:', e); }

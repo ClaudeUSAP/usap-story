@@ -42,10 +42,12 @@
   .pill:hover { border-color: var(--usap-orange); }
   .pill.active { background: var(--usap-orange); border-color: var(--usap-orange); color: var(--usap-navy); }
   .pill-clear { color: var(--usap-muted); text-decoration: underline; background: transparent; border: none; font-size: 12px; cursor: pointer; padding: 6px 8px; }
-  .table-wrap { background: white; border-radius: 8px; border: 1px solid var(--usap-border); overflow-x: auto; }
+  .table-wrap { background: white; border-radius: 8px; border: 1px solid var(--usap-border); overflow: auto; max-height: calc(100vh - 120px); }
+  /* V79 — column titles stay visible while scrolling */
+  thead th { position: sticky; top: 0; z-index: 3; background: var(--usap-navy); box-shadow: inset 0 -3px 0 var(--usap-orange); }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   thead { background: var(--usap-navy); color: white; }
-  th { padding: 8px 8px; text-align: left; font-weight: 600; cursor: pointer; user-select: none; white-space: normal; line-height: 1.25; font-size: 12px; vertical-align: bottom; }
+  th { padding: 12px 10px; text-align: left; font-weight: 700; cursor: pointer; user-select: none; white-space: normal; line-height: 1.3; font-size: 13px; vertical-align: bottom; letter-spacing: 0.2px; }
   th.center { text-align: center; max-width: 110px; }
   th.center-narrow { max-width: 90px; }
   th:hover { background: rgba(255,255,255,0.05); }
@@ -67,6 +69,30 @@
   .div-badge.d2 { background: #fef3c7; color: #92400e; }
   .div-badge.naia { background: #e0e7ff; color: #3730a3; }
   .div-badge.njcaa { background: #fce7f3; color: #831843; }
+  /* V79 — big Men / Women chooser */
+  .gender-pick { text-align: center; padding: 48px 16px 40px; }
+  .gender-pick h2 { margin: 0 0 24px; font-size: 22px; font-weight: 700; color: var(--usap-navy); }
+  .gender-btns { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+  .gender-btn { min-width: 220px; padding: 28px 40px; font-size: 24px; font-weight: 800; border-radius: 14px; cursor: pointer; border: 2px solid var(--usap-navy); background: white; color: var(--usap-navy); transition: all .15s; }
+  .gender-btn:hover { border-color: var(--usap-orange); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(1,43,87,.12); }
+  .gender-btn.active { background: var(--usap-navy); color: white; border-color: var(--usap-navy); }
+  body.has-gender .gender-pick { padding: 4px 0 16px; }
+  body.has-gender .gender-pick h2 { display: none; }
+  body.has-gender .gender-btn { min-width: 140px; padding: 10px 24px; font-size: 16px; border-radius: 10px; }
+  body:not(.has-gender) .toolbar, body:not(.has-gender) .pill-row, body:not(.has-gender) .table-wrap { display: none; }
+  /* V79 — similar available players */
+  .sugg-btn { background: var(--usap-orange-soft); color: var(--usap-navy); border: 1px solid var(--usap-orange); border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .sugg-btn:hover { background: var(--usap-orange); }
+  .modal-bg { position: fixed; inset: 0; background: rgba(1,43,87,.45); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .modal-bg.open { display: flex; }
+  .modal { background: white; border-radius: 12px; max-width: 460px; width: 100%; max-height: 80vh; overflow: auto; padding: 22px 24px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  .modal h3 { margin: 0 0 4px; font-size: 18px; }
+  .modal .msub { color: var(--usap-muted); font-size: 13px; margin-bottom: 14px; line-height: 1.4; }
+  .modal table { font-size: 14px; }
+  .modal td { padding: 8px 6px; border-bottom: 1px solid var(--usap-border); }
+  .modal .mclose { float: right; background: none; border: none; font-size: 22px; cursor: pointer; color: var(--usap-muted); line-height: 1; }
+  .modal .mnote { color: var(--usap-muted); font-size: 11px; margin-top: 12px; }
+  @media print { .gender-pick, .modal-bg { display: none !important; } .table-wrap { max-height: none; overflow: visible; } }
   footer { padding: 24px 32px; color: var(--usap-muted); font-size: 12px; background: white; border-top: 1px solid var(--usap-border); margin-top: 40px; line-height: 1.5; }
   footer .legal-row { margin-bottom: 8px; }
   footer .legal-row:last-child { margin-bottom: 0; }
@@ -108,9 +134,16 @@
 </header>
 
 <main>
+  <div class="gender-pick" id="gender-pick">
+    <h2 id="gender-q">Which players do you want to see?</h2>
+    <div class="gender-btns">
+      <button class="gender-btn" data-sex="Men" id="gbtn-men">Men</button>
+      <button class="gender-btn" data-sex="Women" id="gbtn-women">Women</button>
+    </div>
+  </div>
   <div class="toolbar">
     <input type="text" class="search-input" id="search" placeholder="Search player name...">
-    <select id="filter-sex">
+    <select id="filter-sex" style="display:none">
       <option value="">All genders</option>
       <option value="Men">Men</option>
       <option value="Women">Women</option>
@@ -162,12 +195,19 @@
           <th data-sort="sb_r" id="th-sb-r" class="center">Current Scoreboard Rank <span class="sort-indicator">▲</span></th>
           <th data-sort="sb_s" id="th-sb-s" class="center">Current Adjusted Score <span class="sort-indicator">▲</span></th>
           <th data-sort="current" id="th-current" class="center">Current French Ranking <span class="sort-indicator">▲</span></th>
+          <th id="th-sugg" class="center" style="cursor:default">Similar available</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
     </table>
   </div>
 </main>
+<div class="modal-bg" id="sugg-modal"><div class="modal" role="dialog" aria-modal="true">
+  <button class="mclose" id="sugg-close" aria-label="Close">×</button>
+  <h3 id="sugg-title"></h3><div class="msub" id="sugg-sub"></div>
+  <table><tbody id="sugg-body"></tbody></table>
+  <div class="mnote" id="sugg-note"></div>
+</div></div>
 
 <footer>
   <div class="legal-row"><strong>© 2026 US Athletic Performance SA</strong> · Suisse · <a href="https://usathleticperformance.com" target="_blank" rel="noopener">usathleticperformance.com</a></div>
@@ -338,7 +378,12 @@ const I18N = {
     export: "Export CSV", print: "Print", back: "← Map view", clear: "Clear",
     pill_label: "FR Rank at Commit",
     players_count: (n) => `${n} players`,
-    th: {name:"Player", class:"Class", university:"University", division:"Division", commit_date:"Committed in", at_commit:"French Ranking when committed", aug_prior:"French Ranking in August 1 year prior to school starting", aug_start:"French Ranking when started as a Freshman", sb_r:"Current Scoreboard Rank", sb_s:"Current Adjusted Score", current:"Current French Ranking"},
+    th: {name:"Player", class:"Class", university:"College", division:"Division", commit_date:"Committed", at_commit:"FR rank<br>at commit", aug_prior:"FR rank<br>Aug. 1 yr before", aug_start:"FR rank<br>at start", sb_r:"Scoreboard<br>rank", sb_s:"Adjusted<br>score", current:"FR rank<br>today"},
+    th_tip: {name:"Player", class:"Class (year the player arrived in college)", university:"University", division:"Division", commit_date:"Committed in", at_commit:"French Ranking when committed", aug_prior:"French Ranking in August 1 year prior to school starting", aug_start:"French Ranking when started as a Freshman", sb_r:"Current Scoreboard Rank", sb_s:"Current Adjusted Score", current:"Current French Ranking"},
+    sugg_th:"Similar<br>available", gender_q:"Which players do you want to see?",
+    sugg_btn:(n)=>`${n} similar`, sugg_title:(name)=>`Available players similar to ${name}`,
+    sugg_sub:(r,lo,hi)=>`Was #${r} in the French ranking in August, 1 year before college. Available USAP players currently ranked #${lo}–#${hi}:`,
+    sugg_note:"Live from USAP data — only players still available. French rankings refresh monthly with the FFGolf Mérite.", sugg_none:"No similar available player right now.",
     legal: "Data sources: FFGOLF Mérite Amateur (Messieurs + Mesdames) — Scoreboard.clippd.com (CLIPPD Inc.) — USAP internal records. Updated monthly during NCAA season.",
     disclaimer: 'Data presented for informational purposes. Best effort — errors possible. To report an error or request correction/removal of your information: <a href="mailto:nicolas@usathleticperformance.com">nicolas@usathleticperformance.com</a>.',
     rgpd: "GDPR: players and/or their legal representatives have consented to the display of this information. Under GDPR, you can at any time request modification or deletion of your data by email.",
@@ -354,7 +399,12 @@ const I18N = {
     export: "Export CSV", print: "Imprimer", back: "← Vue carte", clear: "Effacer",
     pill_label: "Ranking FR au commit",
     players_count: (n) => `${n} joueurs`,
-    th: {name:"Joueur", class:"Classe", university:"Université", division:"Division", commit_date:"Engagé en", at_commit:"Ranking français lors de l'engagement", aug_prior:"Ranking français en août 1 an avant le départ", aug_start:"Ranking français au début de la Freshman", sb_r:"Ranking Scoreboard actuel", sb_s:"Score ajusté actuel", current:"Ranking français actuel"},
+    th: {name:"Joueur", class:"Classe", university:"Fac", division:"Division", commit_date:"Engagé", at_commit:"Rang FR<br>à l'engagement", aug_prior:"Rang FR<br>août 1 an avant", aug_start:"Rang FR<br>à l'arrivée", sb_r:"Rang<br>Scoreboard", sb_s:"Score<br>ajusté", current:"Rang FR<br>aujourd'hui"},
+    th_tip: {name:"Joueur", class:"Classe (promo d'arrivée en fac)", university:"Université", division:"Division", commit_date:"Engagé en", at_commit:"Ranking français lors de l'engagement", aug_prior:"Ranking français en août 1 an avant le départ", aug_start:"Ranking français au début de la Freshman", sb_r:"Ranking Scoreboard actuel", sb_s:"Score ajusté actuel", current:"Ranking français actuel"},
+    sugg_th:"Profils<br>similaires", gender_q:"Quels joueurs veux-tu voir ?",
+    sugg_btn:(n)=>`${n} similaire${n>1?"s":""}`, sugg_title:(name)=>`Joueurs disponibles similaires à ${name}`,
+    sugg_sub:(r,lo,hi)=>`Était #${r} au ranking français en août, 1 an avant la fac. Joueurs USAP disponibles actuellement classés #${lo}–#${hi} :`,
+    sugg_note:"En direct depuis les données USAP — uniquement les joueurs encore disponibles. Rankings français mis à jour chaque mois (Mérite FFGolf).", sugg_none:"Aucun joueur disponible similaire pour le moment.",
     legal: "Sources des données : FFGOLF Mérite Amateur (Messieurs + Mesdames) — Scoreboard.clippd.com (CLIPPD Inc.) — Données internes USAP. Mise à jour mensuelle pendant la saison NCAA.",
     disclaimer: 'Données présentées à titre informatif. Best effort — des erreurs sont possibles. Pour signaler une erreur ou demander la correction/retrait de tes informations : <a href="mailto:nicolas@usathleticperformance.com">nicolas@usathleticperformance.com</a>.',
     rgpd: "RGPD : les joueurs et/ou leurs représentants légaux ont consenti à l'affichage de ces informations. Conformément au RGPD, tu peux à tout moment demander la modification ou la suppression de tes données par email.",
@@ -398,8 +448,13 @@ function applyLang(lang) {
       const label = t.th[col];
       const arrow = (currentSort.col === col) ? (currentSort.dir === 'asc' ? '▲' : '▼') : '▲';
       th.innerHTML = `${label} <span class="sort-indicator">${arrow}</span>`;
+      if (t.th_tip) th.title = t.th_tip[col];
     }
   });
+  { const ts=document.getElementById('th-sugg'); if(ts) ts.innerHTML=t.sugg_th;
+    const gq=document.getElementById('gender-q'); if(gq) gq.textContent=t.gender_q;
+    const gm=document.getElementById('gbtn-men'); if(gm) gm.textContent=t.men;
+    const gw=document.getElementById('gbtn-women'); if(gw) gw.textContent=t.women; }
   render();
   document.getElementById('lang-en').classList.toggle('active', lang === 'en');
   document.getElementById('lang-fr').classList.toggle('active', lang === 'fr');
@@ -493,6 +548,7 @@ function render() {
       <td class="rank">${fmtRank(p.sb_r)}</td>
       <td class="rank">${p.sb_s != null ? p.sb_s : '<span class="na">—</span>'}</td>
       <td class="rank current">${fmtRank(p.current)}</td>
+      <td class="center">${suggCell(p)}</td>
     </tr>
   `).join('');
 
@@ -731,6 +787,69 @@ async function loadLiveRankings(){
   }catch(e){ console.warn('[live] story fetch failed, keeping baked values:', e); }
 }
 
+// ================== V79 — GENDER CHOOSER + SIMILAR AVAILABLE PLAYERS ==================
+// Suggestions = joueurs SCOUT `available` (RPC list_story_suggestions : prénom, nom, sexe,
+// ranking FR actuel — rien d'autre), même sexe, rang actuel à ±25 places du rang
+// « août 1 an avant » du joueur en fac. Live : un joueur qui s'engage sort aussitôt de la liste.
+const SUGG_WINDOW = 25;
+let SUGG = [];
+function escH(v){ return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function suggFor(p){
+  const r=parseInt(p.aug_prior,10);
+  if(isNaN(r)||!SUGG.length) return null;
+  const lo=Math.max(1,r-SUGG_WINDOW), hi=r+SUGG_WINDOW;
+  const list=SUGG.filter(x=>x.sex===p.sex && x.rank>=lo && x.rank<=hi && normNameStory(x.name)!==normNameStory(p.name))
+                 .sort((a,b)=>a.rank-b.rank);
+  return {r,lo,hi,list};
+}
+function suggCell(p){
+  const s=suggFor(p);
+  if(!s||!s.list.length) return '<span class="na">—</span>';
+  return `<button class="sugg-btn" data-player="${escH(p.name)}">${I18N[currentLang].sugg_btn(s.list.length)}</button>`;
+}
+function openSugg(name){
+  const p=RANKINGS_DATA.find(x=>x.name===name); if(!p) return;
+  const s=suggFor(p); if(!s) return;
+  const t=I18N[currentLang];
+  document.getElementById('sugg-title').textContent=t.sugg_title(p.name);
+  document.getElementById('sugg-sub').textContent=t.sugg_sub(s.r,s.lo,s.hi);
+  document.getElementById('sugg-body').innerHTML = s.list.length
+    ? s.list.map(x=>`<tr><td class="name-cell">${escH(x.name)}</td><td class="rank current">#${x.rank}</td></tr>`).join('')
+    : `<tr><td>${escH(t.sugg_none)}</td></tr>`;
+  document.getElementById('sugg-note').textContent=t.sugg_note;
+  document.getElementById('sugg-modal').classList.add('open');
+}
+function closeSugg(){ document.getElementById('sugg-modal').classList.remove('open'); }
+document.getElementById('tbody').addEventListener('click',e=>{
+  const b=e.target.closest('.sugg-btn'); if(b) openSugg(b.dataset.player);
+});
+document.getElementById('sugg-close').addEventListener('click',closeSugg);
+document.getElementById('sugg-modal').addEventListener('click',e=>{ if(e.target.id==='sugg-modal') closeSugg(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSugg(); });
+async function loadSuggestions(){
+  try{
+    const KEY="sb_publishable__XZlKzZKzk1uN6UQEqPVgQ_co22MxtA";
+    const r=await fetch("https://bfxhruvkzidvznsyyryp.supabase.co/rest/v1/rpc/list_story_suggestions",
+      {method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:"{}"});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const rows=await r.json();
+    SUGG=(Array.isArray(rows)?rows:[]).map(x=>({name:((x.first_name||'')+' '+(x.last_name||'')).trim(), sex:x.sex, rank:parseInt(x.french_adult_ranking,10)}))
+                                     .filter(x=>x.name && !isNaN(x.rank) && x.rank>0);
+    console.info(`[live] suggestions: ${SUGG.length} available players`);
+    render();
+  }catch(e){ console.warn('[live] suggestions fetch failed:', e); }
+}
+function chooseGender(sex){
+  filters.sex=sex;
+  const sel=document.getElementById('filter-sex'); if(sel) sel.value=sex;
+  document.body.classList.add('has-gender');
+  document.querySelectorAll('.gender-btn').forEach(b=>b.classList.toggle('active', b.dataset.sex===sex));
+  try{ history.replaceState(null,'', '#'+sex.toLowerCase()); }catch(e){}
+  render();
+}
+document.querySelectorAll('.gender-btn').forEach(b=>b.addEventListener('click',()=>chooseGender(b.dataset.sex)));
+{ const h=(location.hash||'').slice(1).toLowerCase(); if(h==='men') chooseGender('Men'); else if(h==='women') chooseGender('Women'); }
+
 // V65 : robust initial rendering (3 safety nets)
 function init() {
   try {
@@ -747,6 +866,7 @@ window.addEventListener('load', () => setTimeout(render, 100));
 // nouveaux soient patchés comme les autres. Si le roster échoue, les classements
 // tournent quand même sur la liste bakée.
 loadLiveRoster().finally(loadLiveRankings);
+loadSuggestions();
 </script>
 </body>
 </html>

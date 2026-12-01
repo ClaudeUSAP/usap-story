@@ -387,7 +387,7 @@ const I18N = {
     sugg_btn:(n)=>`${n} similar`, sugg_title:(name)=>`Players like ${name}`,
     sugg_sub:(r,lo,hi,n)=>`Was #${r} in France in August, 1 year before college. ${n} USAP player${n>1?"s are":" is"} ranked #${lo}–#${hi} today and still available:`,
     sugg_rank:"French ranking today", sugg_cta:"See full profiles in SCOUT →",
-    sugg_note:"Names, swing videos, results and contacts are visible to signed-in coaches in SCOUT. No account yet? Email nicolas@usathleticperformance.com — set up the same day.", sugg_none:"No similar available player right now.",
+    sugg_note:"Swing videos, results and contacts are in SCOUT for signed-in coaches. No account yet? Email nicolas@usathleticperformance.com — set up the same day.", sugg_none:"No similar available player right now.",
     legal: "Data sources: FFGOLF Mérite Amateur (Messieurs + Mesdames) — Scoreboard.clippd.com (CLIPPD Inc.) — USAP internal records. Updated monthly during NCAA season.",
     disclaimer: 'Data presented for informational purposes. Best effort — errors possible. To report an error or request correction/removal of your information: <a href="mailto:nicolas@usathleticperformance.com">nicolas@usathleticperformance.com</a>.',
     rgpd: "GDPR: players and/or their legal representatives have consented to the display of this information. Under GDPR, you can at any time request modification or deletion of your data by email.",
@@ -409,7 +409,7 @@ const I18N = {
     sugg_btn:(n)=>`${n} similaire${n>1?"s":""}`, sugg_title:(name)=>`Joueurs comme ${name}`,
     sugg_sub:(r,lo,hi,n)=>`Était #${r} en France en août, 1 an avant la fac. ${n} joueur${n>1?"s":""} USAP classé${n>1?"s":""} #${lo}–#${hi} aujourd'hui et encore disponible${n>1?"s":""} :`,
     sugg_rank:"Ranking français aujourd'hui", sugg_cta:"Voir les profils complets dans SCOUT →",
-    sugg_note:"Noms, vidéos de swing, résultats et contacts sont visibles par les coachs connectés à SCOUT. Pas encore de compte ? Écris à nicolas@usathleticperformance.com — créé le jour même.", sugg_none:"Aucun joueur disponible similaire pour le moment.",
+    sugg_note:"Vidéos de swing, résultats et contacts sont dans SCOUT pour les coachs connectés. Pas encore de compte ? Écris à nicolas@usathleticperformance.com — créé le jour même.", sugg_none:"Aucun joueur disponible similaire pour le moment.",
     legal: "Sources des données : FFGOLF Mérite Amateur (Messieurs + Mesdames) — Scoreboard.clippd.com (CLIPPD Inc.) — Données internes USAP. Mise à jour mensuelle pendant la saison NCAA.",
     disclaimer: 'Données présentées à titre informatif. Best effort — des erreurs sont possibles. Pour signaler une erreur ou demander la correction/retrait de tes informations : <a href="mailto:nicolas@usathleticperformance.com">nicolas@usathleticperformance.com</a>.',
     rgpd: "RGPD : les joueurs et/ou leurs représentants légaux ont consenti à l'affichage de ces informations. Conformément au RGPD, tu peux à tout moment demander la modification ou la suppression de tes données par email.",
@@ -844,7 +844,7 @@ function openSugg(name){
   document.getElementById('sugg-title').textContent=t.sugg_title(p.name);
   document.getElementById('sugg-sub').textContent=t.sugg_sub(s.r,s.lo,s.hi,s.list.length);
   document.getElementById('sugg-body').innerHTML = s.list.length
-    ? s.list.map(x=>`<tr><td>${escH(t.sugg_rank)}</td><td class="rank current">#${x.rank}</td></tr>`).join('')
+    ? s.list.map(x=>`<tr><td class="name-cell">${escH(x.name)}</td><td class="rank current" title="${escH(t.sugg_rank)}">#${x.rank}</td></tr>`).join('')
     : `<tr><td>${escH(t.sugg_none)}</td></tr>`;
   document.getElementById('sugg-note').textContent=t.sugg_note;
   document.getElementById('sugg-cta').textContent=t.sugg_cta;
@@ -864,8 +864,8 @@ async function loadSuggestions(){
       {method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:"{}"});
     if(!r.ok) throw new Error("HTTP "+r.status);
     const rows=await r.json();
-    SUGG=(Array.isArray(rows)?rows:[]).map(x=>({sex:x.sex, rank:parseInt(x.french_adult_ranking,10)}))
-                                     .filter(x=>!isNaN(x.rank) && x.rank>0);
+    SUGG=(Array.isArray(rows)?rows:[]).map(x=>({name:((x.first_name||'')+' '+(x.last_name||'')).trim(), sex:x.sex, rank:parseInt(x.french_adult_ranking,10)}))
+                                     .filter(x=>x.name && !isNaN(x.rank) && x.rank>0);
     console.info(`[live] suggestions: ${SUGG.length} available players`);
     render();
   }catch(e){ console.warn('[live] suggestions fetch failed:', e); }

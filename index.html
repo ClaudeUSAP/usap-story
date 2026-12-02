@@ -85,8 +85,6 @@
   body.has-gender .gender-btn { min-width: 140px; padding: 10px 24px; font-size: 16px; border-radius: 10px; }
   body:not(.has-gender) .toolbar, body:not(.has-gender) .pill-row, body:not(.has-gender) .table-wrap { display: none; }
   /* V79 — similar available players */
-  .sugg-btn { background: var(--usap-orange-soft); color: var(--usap-navy); border: 1px solid var(--usap-orange); border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-  .sugg-btn:hover { background: var(--usap-orange); }
   .modal-bg { position: fixed; inset: 0; background: rgba(1,43,87,.45); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
   .modal-bg.open { display: flex; }
   .modal { background: white; border-radius: 12px; max-width: 460px; width: 100%; max-height: 80vh; overflow: auto; padding: 22px 24px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
@@ -131,7 +129,7 @@
   .gender-btn { font-family:'Panfleta', sans-serif !important; font-weight:400 !important; text-transform:uppercase; letter-spacing:.5px; border-radius:4px !important; }
   .gender-pick h2 { font-family:'Stellar B', sans-serif; }
   th { font-family:'Stellar B', sans-serif; }
-  .toolbar button.export, .sugg-btn { font-family:'Stellar B', sans-serif; }
+  .toolbar button.export { font-family:'Stellar B', sans-serif; }
   @media (max-width: 640px) { .wm-story, .wm-dot { font-size:34px; } .wm-domain { font-size:12px; } .brand img { height:36px; } .brand { gap:12px; } }
   footer { padding: 24px 32px; color: var(--usap-muted); font-size: 12px; background: white; border-top: 1px solid var(--usap-border); margin-top: 40px; line-height: 1.5; }
   footer .legal-row { margin-bottom: 8px; }
@@ -232,20 +230,12 @@
           <th data-sort="team" id="th-team" class="center">team <span class="sort-indicator">▲</span></th>
           <th data-sort="sb_r" id="th-sb-r" class="center">sb_r <span class="sort-indicator">▲</span></th>
           <th data-sort="sb_s" id="th-sb-s" class="center">sb_s <span class="sort-indicator">▲</span></th>
-          <th id="th-sugg" class="center" style="cursor:default">Similar available</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
     </table>
   </div>
 </main>
-<div class="modal-bg" id="sugg-modal"><div class="modal" role="dialog" aria-modal="true">
-  <button class="mclose" id="sugg-close" aria-label="Close">×</button>
-  <h3 id="sugg-title"></h3><div class="msub" id="sugg-sub"></div>
-  <table><tbody id="sugg-body"></tbody></table>
-  <a class="mcta" id="sugg-cta" href="https://scout.usathleticperformance.com/" target="_blank" rel="noopener"></a>
-  <div class="mnote" id="sugg-note"></div>
-</div></div>
 
 <footer>
   <div class="legal-row"><strong>© 2026 US Athletic Performance Sàrl</strong> · Suisse · <a href="https://usathleticperformance.com" target="_blank" rel="noopener">usathleticperformance.com</a></div>
@@ -416,13 +406,9 @@ const I18N = {
     export: "Export CSV", print: "Print", back: "← Map view", clear: "Clear",
     pill_label: "FR rank 1 yr before college",
     players_count: (n) => `${n} players`,
-    th: {aug_prior:"FR rank<br>1 yr before", name:"Player", commit_date:"Committed", at_commit:"FR rank<br>at commit", aug_start:"FR rank<br>arriving in US", university:"College", division:"Div.", year:"Year", team:"Spot<br>in team", sb_r:"Rank in<br>division", sb_s:"Scoring avg<br>this year"},
+    th: {aug_prior:"French ranking<br>1 yr before college", name:"Player", commit_date:"Committed", at_commit:"French ranking<br>at commit", aug_start:"French ranking<br>when arrived in the US", university:"College", division:"Div.", year:"Year", team:"Spot<br>in team", sb_r:"Rank in<br>division", sb_s:"Scoring avg<br>this year"},
     th_tip: {aug_prior:"French ranking in August, 1 year before starting college in the US", name:"Player", commit_date:"When the player committed", at_commit:"French ranking when the player committed", aug_start:"French ranking when the player arrived in the US", university:"College", division:"Division", year:"Current year in college", team:"Position in the team ranking on Scoreboard (this season)", sb_r:"Individual rank in the division on Scoreboard (this season)", sb_s:"Scoreboard adjusted scoring average, this season"},
-    sugg_th:"Similar now<br>available", scout_cta:"Coaches: open SCOUT", gender_q:"Which players do you want to see?",
-    sugg_btn:(n)=>`${n} similar`, sugg_title:(name)=>`Players like ${name}`,
-    sugg_sub:(r,lo,hi,n)=>`Was #${r} in France in August, 1 year before college. ${n} USAP player${n>1?"s are":" is"} ranked #${lo}–#${hi} today and still available:`,
-    sugg_rank:"French ranking today", sugg_cta:"See full profiles in SCOUT →",
-    sugg_note:"Swing videos, results and contacts are in SCOUT for signed-in coaches. No account yet? Email nicolas@usathleticperformance.com, we set it up the same day.", sugg_none:"No similar available player right now.",
+    scout_cta:"Coaches: open SCOUT", gender_q:"Which players do you want to see?",
     legal: "Data sources: FFGOLF Mérite Amateur (Messieurs + Mesdames) · Scoreboard.clippd.com (CLIPPD Inc.) · USAP internal records. Updated monthly during NCAA season.",
     disclaimer: 'Data presented for informational purposes. Best effort, errors possible. To report an error or request correction/removal of your information: <a href="mailto:nicolas@usathleticperformance.com">nicolas@usathleticperformance.com</a>.',
     rgpd: "GDPR: players and/or their legal representatives have consented to the display of this information. Under GDPR, you can at any time request modification or deletion of your data by email.",
@@ -438,13 +424,9 @@ const I18N = {
     export: "Export CSV", print: "Imprimer", back: "← Vue carte", clear: "Effacer",
     pill_label: "Rang FR 1 an avant la fac",
     players_count: (n) => `${n} joueurs`,
-    th: {aug_prior:"Rang FR<br>1 an avant", name:"Joueur", commit_date:"Engagé", at_commit:"Rang FR<br>à l'engagement", aug_start:"Rang FR<br>à l'arrivée aux US", university:"Fac", division:"Div.", year:"Année", team:"Place<br>dans l'équipe", sb_r:"Rang dans<br>la division", sb_s:"Moyenne<br>cette saison"},
+    th: {aug_prior:"Ranking français<br>1 an avant la fac", name:"Joueur", commit_date:"Engagé", at_commit:"Ranking français<br>à l'engagement", aug_start:"Ranking français<br>à l'arrivée aux US", university:"Fac", division:"Div.", year:"Année", team:"Place<br>dans l'équipe", sb_r:"Rang dans<br>la division", sb_s:"Moyenne<br>cette saison"},
     th_tip: {aug_prior:"Ranking français en août, 1 an avant le départ en fac aux US", name:"Joueur", commit_date:"Date d'engagement", at_commit:"Ranking français au moment de l'engagement", aug_start:"Ranking français à l'arrivée aux US", university:"Université", division:"Division", year:"Année en cours à la fac", team:"Place dans le classement de l'équipe sur Scoreboard (saison en cours)", sb_r:"Rang individuel dans la division sur Scoreboard (saison en cours)", sb_s:"Moyenne de score ajustée Scoreboard, saison en cours"},
-    sugg_th:"Profils similaires<br>disponibles", scout_cta:"Coachs : ouvrir SCOUT", gender_q:"Quels joueurs veux-tu voir ?",
-    sugg_btn:(n)=>`${n} similaire${n>1?"s":""}`, sugg_title:(name)=>`Joueurs comme ${name}`,
-    sugg_sub:(r,lo,hi,n)=>`Était #${r} en France en août, 1 an avant la fac. ${n} joueur${n>1?"s":""} USAP classé${n>1?"s":""} #${lo}–#${hi} aujourd'hui et encore disponible${n>1?"s":""} :`,
-    sugg_rank:"Ranking français aujourd'hui", sugg_cta:"Voir les profils complets dans SCOUT →",
-    sugg_note:"Vidéos de swing, résultats et contacts sont dans SCOUT pour les coachs connectés. Pas encore de compte ? Écris à nicolas@usathleticperformance.com, on le crée le jour même.", sugg_none:"Aucun joueur disponible similaire pour le moment.",
+    scout_cta:"Coachs : ouvrir SCOUT", gender_q:"Quels joueurs veux-tu voir ?",
     legal: "Sources des données : FFGOLF Mérite Amateur (Messieurs + Mesdames) · Scoreboard.clippd.com (CLIPPD Inc.) · Données internes USAP. Mise à jour mensuelle pendant la saison NCAA.",
     disclaimer: 'Données présentées à titre informatif. Best effort, des erreurs sont possibles. Pour signaler une erreur ou demander la correction/retrait de tes informations : <a href="mailto:nicolas@usathleticperformance.com">nicolas@usathleticperformance.com</a>.',
     rgpd: "RGPD : les joueurs et/ou leurs représentants légaux ont consenti à l'affichage de ces informations. Conformément au RGPD, tu peux à tout moment demander la modification ou la suppression de tes données par email.",
@@ -491,7 +473,7 @@ function applyLang(lang) {
       if (t.th_tip) th.title = t.th_tip[col];
     }
   });
-  { const ts=document.getElementById('th-sugg'); if(ts) ts.innerHTML=t.sugg_th;
+  {
     const sc=document.getElementById('scout-cta'); if(sc) sc.textContent=t.scout_cta;
     const gq=document.getElementById('gender-q'); if(gq) gq.textContent=t.gender_q;
     const gm=document.getElementById('gbtn-men'); if(gm) gm.textContent=t.men;
@@ -591,7 +573,6 @@ function render() {
       <td class="rank">${p.rit ? p.rit + (p.tp ? ' / ' + p.tp : '') : '<span class="na">—</span>'}</td>
       <td class="rank">${fmtRank(p.sb_r)}</td>
       <td class="rank">${p.sb_s != null ? p.sb_s : '<span class="na">—</span>'}</td>
-      <td class="center">${suggCell(p)}</td>
     </tr>`; }).join('');
 
   document.getElementById('stats').textContent = I18N[currentLang].players_count(rows.length);
@@ -605,7 +586,7 @@ function render() {
 
 function exportCSV() {
   const t = I18N[currentLang].th;
-  const headers = ['FR rank 1 yr before','Player','Sex','Committed in','FR rank at commit','FR rank arriving in US','College','Division','Year','Spot in team','Rank in division','Scoring avg this year','Class (arrival)','FR rank today'];
+  const headers = ['French ranking 1 yr before college','Player','Sex','Committed in','French ranking at commit','French ranking when arrived in the US','College','Division','Year','Spot in team','Rank in division','Scoring avg this year','Class (arrival)','FR rank today'];
   const rows = RANKINGS_DATA.filter(p => {
     if (filters.sex && p.sex !== filters.sex) return false;
     if (filters.class && p.class !== filters.class) return false;
@@ -835,10 +816,6 @@ async function loadLiveRankings(){
 }
 
 // ================== V79 — GENDER CHOOSER + SIMILAR AVAILABLE PLAYERS ==================
-// Suggestions = joueurs SCOUT `available` (RPC list_story_suggestions : prénom, nom, sexe,
-// ranking FR actuel — rien d'autre), même sexe, rang actuel à ±25 places du rang
-// « août 1 an avant » du joueur en fac. Live : un joueur qui s'engage sort aussitôt de la liste.
-const SUGG_WINDOW = 25;
 // Année en fac : même calcul que la map (getClassAtSnap) — mois écoulés depuis la signature + année de départ.
 // Exceptions (transferts, arrivée en Sophomore/Junior, arrêts) recopiées de la map le 01/12/2026 : à garder alignées.
 const MAP_START = {"Ylan Guerin-Pozzalo": ["Fall 2024", "Sophomore", {"y": 2025, "m": 5}], "Edouard Cereto": ["Fall 2024", "Junior", {"y": 2026, "m": 5}], "Oihan Silva": ["Spring 2026", "Sophomore"], "Jules Lauer": ["Spring 2026", "Sophomore"], "Octavio Laurent": ["Fall 2026", "Sophomore"], "Simon Germain": ["Fall 2026", "Junior"], "Sacha Corlouer": ["Spring 2026", "Sophomore"], "Tom Clarens": ["Fall 2025", "Senior"], "Alexandre Genet": ["Fall 2025", "Sophomore"], "Andrea Matlega": ["Fall 2025", "Junior"], "Alexian Rouault": ["Fall 2025", "Junior"], "Gabriele Romani": ["Fall 2025", "5th year", {"y": 2026, "m": 5}], "Rodolphe Cicala": ["Fall 2025", "Junior", {"y": 2026, "m": 11}], "Gabriel Dulon-Villoslada": ["Fall 2025", "Sophomore"], "Maxime Lam": ["Fall 2025", "Sophomore"], "Kilian Juget": ["Fall 2025", "Junior"], "Amély Bochaton": ["Fall 2026", "Junior"], "Inès Marty": ["Spring 2026", "Sophomore"], "Clara Willem": ["Fall 2026", "Sophomore"], "Agathe Lacoste": ["Fall 2025", "Junior"], "Romane Lacoste": ["Fall 2025", "Junior"], "Carla Bourdeaux": ["Fall 2025", "Junior"], "Cloé Poizac": ["Fall 2025", "Sophomore"], "Juliette Daviau": ["Fall 2025", "Sophomore"], "Sara Brentcheneff": ["Spring 2026", "Sophomore"], "Axel Houdaille": ["Fall 2026", "Junior"], "Jan Porchet": ["Fall 2026", "Junior"], "Léo Molino": ["Fall 2026", "Junior"], "Bogdan Sandrini": ["Fall 2026", "Junior"], "Jules De Brauwere": ["Fall 2026", "Sophomore"], "Justine Bayle": ["Fall 2026", "Junior"], "Céleste Mangeat": ["Fall 2026", "Sophomore"], "Romane Poissonnier": ["Fall 2026", "Sophomore"]};
@@ -857,54 +834,7 @@ function yearInfo(p){
   else { const y=Math.floor(months/12)+YEAR_ORDER[ov?ov[1]:'Freshman']; key=['Freshman','Sophomore','Junior','Senior','5th year'][y]||'Alumni'; }
   return {key,label:YEAR_LBL[currentLang][key],order:YEAR_ORDER[key]};
 }
-let SUGG = [];
 function escH(v){ return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function suggFor(p){
-  const r=parseInt(p.aug_prior,10);
-  if(isNaN(r)||!SUGG.length) return null;
-  const lo=Math.max(1,r-SUGG_WINDOW), hi=r+SUGG_WINDOW;
-  const list=SUGG.filter(x=>x.sex===p.sex && x.rank>=lo && x.rank<=hi)
-                 .sort((a,b)=>a.rank-b.rank);
-  return {r,lo,hi,list};
-}
-function suggCell(p){
-  const s=suggFor(p);
-  if(!s||!s.list.length) return '<span class="na">—</span>';
-  return `<button class="sugg-btn" data-player="${escH(p.name)}">${I18N[currentLang].sugg_btn(s.list.length)}</button>`;
-}
-function openSugg(name){
-  const p=RANKINGS_DATA.find(x=>x.name===name); if(!p) return;
-  const s=suggFor(p); if(!s) return;
-  const t=I18N[currentLang];
-  document.getElementById('sugg-title').textContent=t.sugg_title(p.name);
-  document.getElementById('sugg-sub').textContent=t.sugg_sub(s.r,s.lo,s.hi,s.list.length);
-  document.getElementById('sugg-body').innerHTML = s.list.length
-    ? s.list.map(x=>`<tr><td class="name-cell">${escH(x.name)}</td><td class="rank current" title="${escH(t.sugg_rank)}">#${x.rank}</td></tr>`).join('')
-    : `<tr><td>${escH(t.sugg_none)}</td></tr>`;
-  document.getElementById('sugg-note').textContent=t.sugg_note;
-  document.getElementById('sugg-cta').textContent=t.sugg_cta;
-  document.getElementById('sugg-modal').classList.add('open');
-}
-function closeSugg(){ document.getElementById('sugg-modal').classList.remove('open'); }
-document.getElementById('tbody').addEventListener('click',e=>{
-  const b=e.target.closest('.sugg-btn'); if(b) openSugg(b.dataset.player);
-});
-document.getElementById('sugg-close').addEventListener('click',closeSugg);
-document.getElementById('sugg-modal').addEventListener('click',e=>{ if(e.target.id==='sugg-modal') closeSugg(); });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSugg(); });
-async function loadSuggestions(){
-  try{
-    const KEY="sb_publishable__XZlKzZKzk1uN6UQEqPVgQ_co22MxtA";
-    const r=await fetch("https://bfxhruvkzidvznsyyryp.supabase.co/rest/v1/rpc/list_story_suggestions",
-      {method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:"{}"});
-    if(!r.ok) throw new Error("HTTP "+r.status);
-    const rows=await r.json();
-    SUGG=(Array.isArray(rows)?rows:[]).map(x=>({name:((x.first_name||'')+' '+(x.last_name||'')).trim(), sex:x.sex, rank:parseInt(x.french_adult_ranking,10)}))
-                                     .filter(x=>x.name && !isNaN(x.rank) && x.rank>0);
-    console.info(`[live] suggestions: ${SUGG.length} available players`);
-    render();
-  }catch(e){ console.warn('[live] suggestions fetch failed:', e); }
-}
 function chooseGender(sex){
   filters.sex=sex;
   const sel=document.getElementById('filter-sex'); if(sel) sel.value=sex;
@@ -932,7 +862,6 @@ window.addEventListener('load', () => setTimeout(render, 100));
 // nouveaux soient patchés comme les autres. Si le roster échoue, les classements
 // tournent quand même sur la liste bakée.
 loadLiveRoster().finally(loadLiveRankings);
-loadSuggestions();
 </script>
 </body>
 </html>
